@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../dist/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id             String            @id @default(uuid())
+  username       String            @unique
+  password       String
+  name           String
+  photo          String?
+  rooms          Room[]            @relation("RoomAdmin")
+  chats          Chat[]
+  participations RoomParticipant[]
+}
+
+model Room {
+  id           String            @id @default(uuid())
+  title        String
+  slug         String?
+  joinCode     String            @unique
+  adminId      String
+  admin        User              @relation("RoomAdmin", fields: [adminId], references: [id])
+  createdAt    DateTime          @default(now())
+  chats        Chat[]
+  participants RoomParticipant[]
+}
+
+model RoomParticipant {
+  id        String   @id @default(uuid())
+  userId    String
+  roomId    String
+  user      User     @relation(fields: [userId], references: [id])
+  room      Room     @relation(fields: [roomId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, roomId])
+}
+
+model Chat {
+  id           String   @id @default(uuid())
+  serialNumber Int      @default(autoincrement())
+  message      String
+  userId       String
+  roomId       String
+  user         User     @relation(fields: [userId], references: [id])
+  room         Room     @relation(fields: [roomId], references: [id])
+  createdAt    DateTime @default(now())
+}

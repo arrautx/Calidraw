@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 200 20% 3%;
+    --foreground: 0 0% 96%;
+    --card: 200 15% 5%;
+    --card-foreground: 0 0% 96%;
+    --popover: 200 15% 5%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 77 100% 50%;
+    --primary-foreground: 0 0% 4%;
+    --secondary: 200 12% 9%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 200 12% 8%;
+    --muted-foreground: 210 11% 64%;
+    --accent: 77 100% 50%;
+    --accent-foreground: 0 0% 4%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 200 8% 11%;
+    --input: 200 8% 11%;
+    --ring: 77 100% 50%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 200 20% 3%;
+    --foreground: 0 0% 96%;
+    --card: 200 15% 5%;
+    --card-foreground: 0 0% 96%;
+    --popover: 200 15% 5%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 77 100% 50%;
+    --primary-foreground: 0 0% 4%;
+    --secondary: 200 12% 9%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 200 12% 8%;
+    --muted-foreground: 210 11% 64%;
+    --accent: 77 100% 50%;
+    --accent-foreground: 0 0% 4%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 200 8% 11%;
+    --input: 200 8% 11%;
+    --ring: 77 100% 50%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings: "ss01", "cv01";
+  }
+}
+
+@layer components {
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .grid-fade {
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 30%, transparent 75%);
+  }
+
+  /* subtle lime accent ring — replaces the old green glow */
+  .glow-green {
+    box-shadow: 0 0 0 1px hsl(77 100% 50% / 0.2);
+  }
+
+  .text-gradient {
+    color: hsl(var(--foreground));
+  }
+
+  .glow-orb {
+    background: radial-gradient(circle, hsl(77 100% 50% / 0.06) 0%, transparent 70%);
+  }
+
+  /* ===== Feature card visual areas ===== */
+  .card-visual {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .visual-placeholder {
+    position: absolute;
+    inset: 0;
+  }
+
+  .canvas-dots {
+    background-image: radial-gradient(circle, hsl(var(--border) / 0.6) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+}
+
+.animate-delay-100 {
+  animation-delay: 0.1s;
+}
+.animate-delay-200 {
+  animation-delay: 0.2s;
+}
+.animate-delay-300 {
+  animation-delay: 0.3s;
+}
+.animate-delay-500 {
+  animation-delay: 0.5s;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* selection + scrollbar — match the editorial dark theme */
+::selection {
+  background-color: hsl(77 100% 50%);
+  color: hsl(0 0% 4%);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(200 8% 16%);
+}
+
+/* ===== tldraw dark theme overrides (production canvases only) ===== */
+[data-tldraw-container][data-color-mode="dark"] .tl-background {
+  background-color: hsl(var(--background));
+}
+
+[data-tldraw-container][data-color-mode="dark"] .tl-container {
+  --tl-background: hsl(var(--background));
+}
+
+/* tldraw toolbar / panels — flat black surfaces */
+[data-tldraw-container][data-color-mode="dark"] .tlui-buttons__horizontal,
+[data-tldraw-container][data-color-mode="dark"] .tlui-toolbar__tools,
+[data-tldraw-container][data-color-mode="dark"] .tlui-panel {
+  background: hsl(var(--card));
+  backdrop-filter: none;
+  border-color: hsl(var(--border));
+  border-radius: 0.5rem;
+}
+
+/* Electric-lime accent for selected tools */
+[data-tldraw-container][data-color-mode="dark"] .tlui-toolbar__toggle[aria-pressed="true"] {
+  background-color: hsl(77 100% 50% / 0.14);
+  color: hsl(77 100% 60%);
+}
+
+[data-tldraw-container][data-color-mode="dark"] .tlui-focused {
+  outline-color: hsl(77 100% 50%);
+}

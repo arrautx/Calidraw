@@ -1,0 +1,1 @@
+{"root":["./src/index.ts","./src/utils.ts","./src/controllers/authcontrollers.ts","./src/controllers/contentcontrollers.ts","./src/controllers/roomcontroller.ts","./src/middlewares/authuser.ts","./src/routes/authroutes.ts","./src/routes/contentrouter.ts","./src/routes/roomroutes.ts"],"version":"5.9.2"}
