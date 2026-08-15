@@ -47,65 +47,26 @@ graph TD
     API --> DB
 ```
 
-### Core Components
-
-**Frontend** — React/Next.js, TypeScript, tldraw, Tailwind, shadcn/ui <br>
-**Backend** — Node.js, Express, WebSocket<br>
-**DB** — Prisma / PostgreSQL<br>
-
-#### Backend API
-
-The backend handles application-level operations such as:
-
-* User authentication
-* Room creation
-* Room joining
-* Room management
-* Initial application data
-* Database operations
-
-## Technical decisions
+## 1. Technical decisions
  
-**1. Canvas state lives outside React**
-React's reconciliation is too slow for 60fps vector manipulation. All drawing state (vectors, coordinates, properties) sits in `useRef` instead of React state, so the UI stays static while the native Canvas API paints directly to the pixel buffer on `requestAnimationFrame`. Lets Creo push thousands of vectors without lag.
- 
-**2. Delta payloads over WebSockets, not HTTP polling**
-Polling means header overhead and latency on every check. Instead there's an event-driven WS server — each draw action maps the mouse delta to a vector array and sends it as a minimal payload, not a full canvas dump. The server filters out the sender and broadcasts to the rest of the room in milliseconds.
- 
-**3. Hit-detection is math, not DOM events**
-Everything renders to one `<canvas>` element, so there's no native `onClick` per shape. Built a small geometry engine instead — on click it walks the shape array in reverse (top z-index first) and checks whether the cursor's x/y falls inside a shape's bounding box or within point-line distance of its vectors.
- 
-**4. Undo/redo stores deltas, not full canvas clones**
-Cloning the whole canvas after every stroke bloats memory fast. Instead each action stores just the transition from `originalDraw` to `modifiedDraw`. Undo isolates the affected shape and reverse-interpolates its properties, without touching the rest of the canvas.
- 
-**5. Infinite canvas via a coordinate transform**
-Screen coordinates are decoupled from the theoretical workspace coordinates using `panOffset` and `zoomScale`. Every shape's absolute position is run through a transform like `(x * zoomScale) + panOffset.x` at render time, so panning and zooming never touch the underlying data.
+*1. Canvas State Outside React* <br>
+&ensp;&ensp;```Canvas interactions are kept separate from frequent React re-renders to maintain a smooth drawing experience.```
+
+*2. Real-Time Sync with WebSockets*<Br>
+&ensp;&ensp;```Socket.IO provides persistent connections, allowing canvas actions and messages to be synchronized instantly between users in the``` &ensp;```same room.```
+
+*3. Room-Based Collaboration*<br>
+&ensp;&ensp;```Each room maintains its own connected users and real-time events, keeping collaboration isolated and efficient.```
+
+*4. Interactive Canvas with tldraw*<br>
+&ensp;&ensp;```tldraw powers the whiteboard experience, providing drawing, selection, resizing, zooming, and panning capabilities.```
+
+*5. Infinite Canvas*<br>
+&ensp;&ensp;```The canvas supports smooth panning and zooming, allowing users to navigate a large workspace without changing the underlying canvas data.```
 
 ---
 
-# ⚙️ Getting Started
-
-## 1. Clone the repository
-
-```bash
-git clone <your-github-repository-url>
-
-cd Calidraw
-```
-
-## 2. Install dependencies
-
-```bash
-npm install
-```
-
-or, if you are using pnpm:
-
-```bash
-pnpm install
-```
-
-## 3. Configure environment variables
+## 2. Configure environment variables
 
 Clone the repo, install deps, add a `.env`, run it:
  
@@ -124,17 +85,6 @@ CLIENT_URL=http://localhost:3000
 ```bash
 pnpm dev
 ```
-
-# 🔮 Future Improvements
-
-Some potential improvements for Creo include:
-
-- Persistent canvas history
-- Canvas state persistence
-- WebRTC-based peer-to-peer communication
-- Horizontal scaling of the WebSocket server
-- Redis adapter for distributed Socket.IO rooms
-- Production monitoring and logging
 
 ## License
 MIT
