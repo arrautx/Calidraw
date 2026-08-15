@@ -1,4 +1,6 @@
-# Calidraw: Real-Time Collaborative Canvas
+<center><img width="50" height="50" alt="image" src="https://github.com/user-attachments/assets/8890741e-d89c-4fb0-9eef-70859a7fede9" /></center><br>
+
+ # Calidraw: Real-Time Collaborative Canvas
 
 A real-time collaborative whiteboard that allows multiple users to join the same room, draw together, and communicate instantly.
 Built with modern web technologies and real-time communication to provide a smooth collaborative canvas experience.
