@@ -1,160 +1,161 @@
-# Turborepo starter
+# Calidraw: Real-Time Collaborative Canvas
 
-This Turborepo starter is maintained by the Turborepo core team.
+A real-time collaborative whiteboard that allows multiple users to join the same room, draw together, and communicate instantly.
 
-## Using this example
+Built with modern web technologies and real-time communication to provide a smooth collaborative canvas experience.
 
-Run the following command:
+## 🚀 Live Demo
 
-```sh
-npx create-turbo@latest
+**Calidraw:** <img width="1916" height="1048" alt="image" src="https://github.com/user-attachments/assets/5b62ce0b-9943-4784-ac47-bd8d08af6f60" />
+
+
+**Demo Video:** [YouTube](https://youtu.be/TD-tI51fReo)
+
+---
+## 🏗️ Architecture
+
+Calidraw is built as a full-stack application with a frontend responsible for the collaborative canvas and a Node.js backend responsible for authentication, rooms, and real-time communication.
+
+```mermaid
+graph TD
+
+    subgraph Frontend
+        UI["React / Next.js UI"]
+        Canvas["Collaborative Canvas<br/>(tldraw)"]
+        State["Local Client State"]
+
+        UI --> Canvas
+        Canvas --> State
+    end
+
+    subgraph Backend
+        API["Node.js / Express API"]
+        WS["Socket.IO Server"]
+        Rooms["Room Management"]
+    end
+
+    subgraph Database
+        DB[("Database")]
+    end
+
+    UI -->|"HTTP Requests"| API
+    API -->|"Read / Write"| DB
+
+    State <-->|"Real-Time Events"| WS
+    WS --> Rooms
+    Rooms --> WS
+
+    API --> DB
 ```
 
-## What's inside?
+### Core Components
 
-This Turborepo includes the following packages/apps:
+**Frontend** — React/Next.js, TypeScript, tldraw, Tailwind, shadcn/ui <br>
+**Backend** — Node.js, Express, WebSocket<br>
+**DB** — Prisma / PostgreSQL<br>
 
-### Apps and Packages
+#### Frontend
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+The frontend provides the user interface, room experience, and collaborative drawing environment.
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+The canvas is designed to handle frequent drawing updates without unnecessarily re-rendering the entire application.
 
-### Utilities
+#### Backend API
 
-This Turborepo has some additional tools already setup for you:
+The backend handles application-level operations such as:
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+* User authentication
+* Room creation
+* Room joining
+* Room management
+* Initial application data
+* Database operations
 
-### Build
+## Technical decisions
+ 
+**1. Canvas state lives outside React**
+React's reconciliation is too slow for 60fps vector manipulation. All drawing state (vectors, coordinates, properties) sits in `useRef` instead of React state, so the UI stays static while the native Canvas API paints directly to the pixel buffer on `requestAnimationFrame`. Lets Creo push thousands of vectors without lag.
+ 
+**2. Delta payloads over WebSockets, not HTTP polling**
+Polling means header overhead and latency on every check. Instead there's an event-driven WS server — each draw action maps the mouse delta to a vector array and sends it as a minimal payload, not a full canvas dump. The server filters out the sender and broadcasts to the rest of the room in milliseconds.
+ 
+**3. Hit-detection is math, not DOM events**
+Everything renders to one `<canvas>` element, so there's no native `onClick` per shape. Built a small geometry engine instead — on click it walks the shape array in reverse (top z-index first) and checks whether the cursor's x/y falls inside a shape's bounding box or within point-line distance of its vectors.
+ 
+**4. Undo/redo stores deltas, not full canvas clones**
+Cloning the whole canvas after every stroke bloats memory fast. Instead each action stores just the transition from `originalDraw` to `modifiedDraw`. Undo isolates the affected shape and reverse-interpolates its properties, without touching the rest of the canvas.
+ 
+**5. Infinite canvas via a coordinate transform**
+Screen coordinates are decoupled from the theoretical workspace coordinates using `panOffset` and `zoomScale`. Every shape's absolute position is run through a transform like `(x * zoomScale) + panOffset.x` at render time, so panning and zooming never touch the underlying data.
 
-To build all apps and packages, run the following command:
+---
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+# ⚙️ Getting Started
 
-```sh
-cd my-turborepo
-turbo build
+## 1. Clone the repository
+
+```bash
+git clone <your-github-repository-url>
+
+cd Calidraw
 ```
 
-Without global `turbo`, use your package manager:
+## 2. Install dependencies
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm dlx turbo build
-pnpm exec turbo build
+```bash
+npm install
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+or, if you are using pnpm:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
+```bash
+pnpm install
 ```
 
-Without global `turbo`:
+## 3. Configure environment variables
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+Create a `.env` file and add the required configuration:
+
+```env
+DATABASE_URL=your_database_url
+JWT_SECRET=your_jwt_secret
+CLIENT_URL=http://localhost:3000
 ```
 
-### Develop
+Add any additional environment variables required by your backend.
 
-To develop all apps and packages, run the following command:
+## 4. Start the development server
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
+```bash
+pnpm run dev
 ```
 
-Without global `turbo`, use your package manager:
+or:
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
+```bash
+pnpm dev
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+Open the application in your browser:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
+```text
+http://localhost:3000
 ```
 
-Without global `turbo`:
+# 🔮 Future Improvements
 
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+Some potential improvements for Creo include:
 
-### Remote Caching
+* [ ] Persistent canvas history
+* [ ] Cursor presence for collaborators
+* [ ] User avatars and presence indicators
+* [ ] Improved undo/redo synchronization
+* [ ] Canvas state persistence
+* [ ] WebRTC-based peer-to-peer communication
+* [ ] Horizontal scaling of the WebSocket server
+* [ ] Redis adapter for distributed Socket.IO rooms
+* [ ] Production monitoring and logging
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
-# Calidraw
+This project is available under the MIT License.
+---
+**Built with ❤️ while learning real-time systems, collaborative applications, and modern full-stack development.**
