@@ -1,10 +1,9 @@
 # Calidraw: Real-Time Collaborative Canvas
 
 A real-time collaborative whiteboard that allows multiple users to join the same room, draw together, and communicate instantly.
-
 Built with modern web technologies and real-time communication to provide a smooth collaborative canvas experience.
 
-## 🚀 Live Demo
+## Live Demo
 
 **Calidraw:** <img width="1916" height="1048" alt="image" src="https://github.com/user-attachments/assets/5b62ce0b-9943-4784-ac47-bd8d08af6f60" />
 
@@ -53,12 +52,6 @@ graph TD
 **Frontend** — React/Next.js, TypeScript, tldraw, Tailwind, shadcn/ui <br>
 **Backend** — Node.js, Express, WebSocket<br>
 **DB** — Prisma / PostgreSQL<br>
-
-#### Frontend
-
-The frontend provides the user interface, room experience, and collaborative drawing environment.
-
-The canvas is designed to handle frequent drawing updates without unnecessarily re-rendering the entire application.
 
 #### Backend API
 
@@ -114,48 +107,35 @@ pnpm install
 
 ## 3. Configure environment variables
 
-Create a `.env` file and add the required configuration:
-
+Clone the repo, install deps, add a `.env`, run it:
+ 
+```bash
+git clone <repo-url>
+cd calidraw
+pnpm install
+```
+ 
 ```env
-DATABASE_URL=your_database_url
-JWT_SECRET=your_jwt_secret
+DATABASE_URL=
+JWT_SECRET=
 CLIENT_URL=http://localhost:3000
 ```
-
-Add any additional environment variables required by your backend.
-
-## 4. Start the development server
-
-```bash
-pnpm run dev
-```
-
-or:
-
+ 
 ```bash
 pnpm dev
-```
-
-Open the application in your browser:
-
-```text
-http://localhost:3000
 ```
 
 # 🔮 Future Improvements
 
 Some potential improvements for Creo include:
 
-* [ ] Persistent canvas history
-* [ ] Cursor presence for collaborators
-* [ ] User avatars and presence indicators
-* [ ] Improved undo/redo synchronization
-* [ ] Canvas state persistence
-* [ ] WebRTC-based peer-to-peer communication
-* [ ] Horizontal scaling of the WebSocket server
-* [ ] Redis adapter for distributed Socket.IO rooms
-* [ ] Production monitoring and logging
+- Persistent canvas history
+- Canvas state persistence
+- WebRTC-based peer-to-peer communication
+- Horizontal scaling of the WebSocket server
+- Redis adapter for distributed Socket.IO rooms
+- Production monitoring and logging
 
-This project is available under the MIT License.
----
-**Built with ❤️ while learning real-time systems, collaborative applications, and modern full-stack development.**
+## License
+MIT
+ 
